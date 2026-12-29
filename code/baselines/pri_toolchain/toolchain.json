@@ -1,0 +1,44 @@
+{
+  "status": "PASS_HISTORICAL_SHA_MATCH",
+  "files": {
+    "pri_toolbox_http.py": {
+      "sha256": "01d700eac54d8ca21a4b9dbfc8918a875c2cd8b60e0a8a4c5c319963e6eaf19f",
+      "size_bytes": 23712
+    },
+    "SHA256SUMS": {
+      "sha256": "7a3b04232fb97e6080700fc41c69649324c1ce5b1be6e33ee1d5076428ee558c",
+      "size_bytes": 28487
+    },
+    "fair_http.py": {
+      "sha256": "46fb573e1063f7f7abece46a581a840d3025d7baaad4f30972be3e4af28e25b8",
+      "size_bytes": 25576
+    },
+    "paper_pri.py": {
+      "sha256": "9a31c1abba0a74cbbce4f64fe608397bcdd742a55e1281b0893d5fa5e8edaacb",
+      "size_bytes": 5670
+    },
+    "pri_packing.py": {
+      "sha256": "ae6f32a727e5a5d662fb623936b05dbab0b5298948e899004cb426b8930c5481",
+      "size_bytes": 3969
+    },
+    "paper_repro_crypto.py": {
+      "sha256": "275706bf1a16407b64c0a43f9aea5e1137f3272a716910deefe0a68ffc2c4a90",
+      "size_bytes": 20817
+    },
+    "ToolboxBridge.java": {
+      "sha256": "8ca4126e1923316204f5c950f13073be2bbc673e5464f1573cfb3cf87e13524b",
+      "size_bytes": 7871
+    },
+    "paillier-2048.jar": {
+      "sha256": "db9ae61606acd4960df22f0fd7e17d6f5a5b169fd0c635a7b5caa7c8d6417bb1",
+      "size_bytes": 26978
+    },
+    "java": {
+      "version": "openjdk version \"11.0.33.1\" 2026-11-17\nOpenJDK Runtime Environment (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu)\nOpenJDK 64-Bit Server VM (build 11.0.33.1+1-post-1ubuntu1-22.04.1-Ubuntu, mixed mode, sharing)"
+    },
+    "javac": {
+      "version": "javac 11.0.33.1"
+    }
+  },
+  "scope": "source identity, not cryptographic functionality"
+}

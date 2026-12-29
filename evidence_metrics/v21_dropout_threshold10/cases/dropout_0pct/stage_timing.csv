@@ -1,0 +1,9 @@
+round,stage,seconds
+1,client_agg_auth_and_pdec_s,27.067541539669037
+1,cs_combine_and_model_s,3.5604462027549744e-05
+1,kgc_compensation_authorization_s,0.17358577996492386
+1,kgc_final_check_s,3.249925535172224
+1,kgc_round_init_s,0.14042529463768005
+1,model_finalization_broadcast_s,0.10157067514955997
+1,parallel_client_training_upload_s,20.00489180907607
+1,upload_set_reconciliation_and_cs_aggregate_s,4.329637052491307

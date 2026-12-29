@@ -1,0 +1,50 @@
+[
+  {
+    "kind": "iid",
+    "case": "bad_signature",
+    "rejected": true,
+    "reason": "KGC signature invalid"
+  },
+  {
+    "kind": "iid",
+    "case": "tampered_model",
+    "rejected": true,
+    "reason": "model/root continuity"
+  },
+  {
+    "kind": "iid",
+    "case": "tampered_record",
+    "rejected": true,
+    "reason": "KGC signature invalid"
+  },
+  {
+    "kind": "iid",
+    "case": "reordered_records",
+    "rejected": true,
+    "reason": "genesis/model"
+  },
+  {
+    "kind": "noniid",
+    "case": "bad_signature",
+    "rejected": true,
+    "reason": "KGC signature invalid"
+  },
+  {
+    "kind": "noniid",
+    "case": "tampered_model",
+    "rejected": true,
+    "reason": "model/root continuity"
+  },
+  {
+    "kind": "noniid",
+    "case": "tampered_record",
+    "rejected": true,
+    "reason": "KGC signature invalid"
+  },
+  {
+    "kind": "noniid",
+    "case": "reordered_records",
+    "rejected": true,
+    "reason": "genesis/model"
+  }
+]

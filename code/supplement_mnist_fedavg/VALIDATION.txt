@@ -1,0 +1,6 @@
+Local preparation validation (2026-12-25, Asia/Shanghai)
+PASS: pinned original Medium/Large ZIP SHA-256; all original manifest entries and source.json referenced source files; 51 model hashes for each model; exact reference excerpts.
+PASS: frozen v39_ext manifest (286 files); both original ordered partition objects match v39_ext/assets/iid.json.
+PASS: Python syntax, Bash syntax, full and per-model plan, clean deployment into isolated temporary directory and identical re-deployment.
+PASS: negative orchestration test in local environment without required training dependencies: both pilot processes failed, corresponding formal runs NOT_RUN, supervisor continued to second model, all emitted archive SHA256 and internal manifests verified. This is a negative software gate test, not a training result.
+NOT TESTED: real CUDA training/HTTP round metrics in current workspace (no GPU or PyTorch/gmpy2). The server must pass its preflight and 2-round pilot for each model before starting its 50-round formal job.

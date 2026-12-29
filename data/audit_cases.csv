@@ -1,0 +1,57 @@
+test,expected,observed,pass_test,head,signed_records,receipts,service_s,completion_s,reason,case
+clean_receipts,ACCEPT,ACCEPT,True,False,51,51,3.613741431385279,4.228173336014152,,A01_iid_signed_chain
+clean_head,ACCEPT,ACCEPT,True,True,51,51,0.7471142839640379,1.1717308685183525,,A01_iid_signed_chain
+prefix_1,ACCEPT,ACCEPT,True,False,2,2,0.8024599384516478,0.8268993329256773,,A01_iid_signed_chain
+prefix_5,ACCEPT,ACCEPT,True,False,6,6,1.0654871594160795,1.1333694849163294,,A01_iid_signed_chain
+prefix_10,ACCEPT,ACCEPT,True,False,11,11,1.3280943594872952,1.4574987962841988,,A01_iid_signed_chain
+prefix_20,ACCEPT,ACCEPT,True,False,21,21,1.9110319837927816,2.1328881084918976,,A01_iid_signed_chain
+bad_signature,REJECT_SIGNED,REJECT_SIGNED,True,False,51,51,,0.5112207215279341,"public signed-prefix verdict rejected: ['entry 1: KGC signature invalid', 'entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'first model mismatch']",A01_iid_signed_chain
+modified_signed_record,REJECT_SIGNED,REJECT_SIGNED,True,False,51,51,,0.4595806058496237,"public signed-prefix verdict rejected: ['entry 1: KGC signature invalid', 'entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'first model mismatch']",A01_iid_signed_chain
+modified_public_model,REJECT_SIGNED,REJECT_SIGNED,True,False,51,51,,0.4527551680803299,public signed-prefix verdict rejected: ['entry 1: published model mismatch'],A01_iid_signed_chain
+modified_predecessor,REJECT_SIGNED,REJECT_SIGNED,True,False,51,51,,0.4014539737254381,"public signed-prefix verdict rejected: ['entry 1: KGC signature invalid', 'entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'first model mismatch']",A01_iid_signed_chain
+duplicate_record,REJECT_SIGNED,REJECT_SIGNED,True,False,52,52,,0.4223173316568136,"public signed-prefix verdict rejected: ['entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'entry 2: model continuity failure']",A01_iid_signed_chain
+omit_middle_record,REJECT_SIGNED,REJECT_SIGNED,True,False,50,50,,0.4562955424189567,"public signed-prefix verdict rejected: ['entry 1: round continuity failure', 'entry 1: chain hash mismatch', 'first model mismatch']",A01_iid_signed_chain
+swap_records,REJECT_SIGNED,REJECT_SIGNED,True,False,51,51,,0.4408846292644739,"public signed-prefix verdict rejected: ['entry 1: round continuity failure', 'entry 1: chain hash mismatch', 'first model mismatch', 'entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'entry 2: model continuity failure', 'entry 3: round continuity failure', 'entry 3: chain hash mismatch', 'entry 3: model continuity failure']",A01_iid_signed_chain
+omit_tail_prefix_valid,ACCEPT,ACCEPT,True,False,50,50,3.481578543782234,3.810921587049961,,A01_iid_signed_chain
+omit_tail_at_head,REJECT_CHAIN,REJECT_CHAIN,True,True,50,50,,0.9811328370124102,Error: event count differs: chain=51 signed=50,A01_iid_signed_chain
+wrong_receipt_hash,REJECT_CHAIN,REJECT_CHAIN,True,False,51,51,,0.8366727903485298,Error: chain mismatch receipt hash: 0x0000000000000000000000000000000000000000000000000000000000000000 != 0x2ba66f50fc6738f5e0bf7a853835956b52b022e8073a34f11fb185162ac27941,A01_iid_signed_chain
+wrong_receipt_block,REJECT_CHAIN,REJECT_CHAIN,True,False,51,51,,0.8325515035539865,Error: chain mismatch receipt block: 5 != 4,A01_iid_signed_chain
+wrong_receipt_gas,REJECT_CHAIN,REJECT_CHAIN,True,False,51,51,,0.9089512825012208,Error: chain mismatch receipt gas: 84384 != 84385,A01_iid_signed_chain
+worker_restart_full_head,ACCEPT,ACCEPT,True,True,51,51,0.726121312007308,1.3779296875,,A01_iid_signed_chain
+clean_receipts,ACCEPT,ACCEPT,True,False,51,51,3.6445762403309354,4.262595929205418,,A02_noniid_signed_chain
+clean_head,ACCEPT,ACCEPT,True,True,51,51,0.7533801347017288,1.22387426905334,,A02_noniid_signed_chain
+prefix_1,ACCEPT,ACCEPT,True,False,2,2,0.8025318086147308,0.827944690361619,,A02_noniid_signed_chain
+prefix_5,ACCEPT,ACCEPT,True,False,6,6,1.0500251166522503,1.1174374800175428,,A02_noniid_signed_chain
+prefix_10,ACCEPT,ACCEPT,True,False,11,11,1.345122143626213,1.4605128485709429,,A02_noniid_signed_chain
+prefix_20,ACCEPT,ACCEPT,True,False,21,21,1.9086673948913813,2.1251650042831898,,A02_noniid_signed_chain
+bad_signature,REJECT_SIGNED,REJECT_SIGNED,True,False,51,51,,0.5967234950512648,"public signed-prefix verdict rejected: ['entry 1: KGC signature invalid', 'entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'first model mismatch']",A02_noniid_signed_chain
+modified_signed_record,REJECT_SIGNED,REJECT_SIGNED,True,False,51,51,,0.459508454427123,"public signed-prefix verdict rejected: ['entry 1: KGC signature invalid', 'entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'first model mismatch']",A02_noniid_signed_chain
+modified_public_model,REJECT_SIGNED,REJECT_SIGNED,True,False,51,51,,0.4036173429340124,public signed-prefix verdict rejected: ['entry 1: published model mismatch'],A02_noniid_signed_chain
+modified_predecessor,REJECT_SIGNED,REJECT_SIGNED,True,False,51,51,,0.4225230719894171,"public signed-prefix verdict rejected: ['entry 1: KGC signature invalid', 'entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'first model mismatch']",A02_noniid_signed_chain
+duplicate_record,REJECT_SIGNED,REJECT_SIGNED,True,False,52,52,,0.430527800694108,"public signed-prefix verdict rejected: ['entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'entry 2: model continuity failure']",A02_noniid_signed_chain
+omit_middle_record,REJECT_SIGNED,REJECT_SIGNED,True,False,50,50,,0.4277117773890495,"public signed-prefix verdict rejected: ['entry 1: round continuity failure', 'entry 1: chain hash mismatch', 'first model mismatch']",A02_noniid_signed_chain
+swap_records,REJECT_SIGNED,REJECT_SIGNED,True,False,51,51,,0.4243555199354887,"public signed-prefix verdict rejected: ['entry 1: round continuity failure', 'entry 1: chain hash mismatch', 'first model mismatch', 'entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'entry 2: model continuity failure', 'entry 3: round continuity failure', 'entry 3: chain hash mismatch', 'entry 3: model continuity failure']",A02_noniid_signed_chain
+omit_tail_prefix_valid,ACCEPT,ACCEPT,True,False,50,50,3.5510843452066183,3.889027900993824,,A02_noniid_signed_chain
+omit_tail_at_head,REJECT_CHAIN,REJECT_CHAIN,True,True,50,50,,1.0229247398674488,Error: event count differs: chain=51 signed=50,A02_noniid_signed_chain
+wrong_receipt_hash,REJECT_CHAIN,REJECT_CHAIN,True,False,51,51,,0.8750997800379992,Error: chain mismatch receipt hash: 0x0000000000000000000000000000000000000000000000000000000000000000 != 0xfa5b9ac79a789101a65371548665ba5aa36995fe615982cf25bdf5a05bf318ed,A02_noniid_signed_chain
+wrong_receipt_block,REJECT_CHAIN,REJECT_CHAIN,True,False,51,51,,0.8307892624288797,Error: chain mismatch receipt block: 5 != 4,A02_noniid_signed_chain
+wrong_receipt_gas,REJECT_CHAIN,REJECT_CHAIN,True,False,51,51,,0.966049550101161,Error: chain mismatch receipt gas: 84384 != 84385,A02_noniid_signed_chain
+worker_restart_full_head,ACCEPT,ACCEPT,True,True,51,51,0.7463750634342432,1.2858923114836216,,A02_noniid_signed_chain
+clean_receipts,ACCEPT,ACCEPT,True,False,3,3,0.8651876486837864,1.0931968502700329,,A03_threshold_fault
+clean_head,ACCEPT,ACCEPT,True,True,3,3,0.6903251111507416,0.710975443944335,,A03_threshold_fault
+prefix_1,ACCEPT,ACCEPT,True,False,2,2,0.8033401034772396,0.8261794913560152,,A03_threshold_fault
+bad_signature,REJECT_SIGNED,REJECT_SIGNED,True,False,3,3,,0.0276969224214553,"public signed-prefix verdict rejected: ['entry 1: KGC signature invalid', 'fault 2: predecessor mismatch']",A03_threshold_fault
+modified_signed_record,REJECT_SIGNED,REJECT_SIGNED,True,False,3,3,,0.0258253421634435,"public signed-prefix verdict rejected: ['entry 1: KGC signature invalid', 'fault 2: predecessor mismatch']",A03_threshold_fault
+modified_public_model,REJECT_SIGNED,REJECT_SIGNED,True,False,3,3,,0.0258198212832212,public signed-prefix verdict rejected: ['entry 1: published model mismatch'],A03_threshold_fault
+modified_predecessor,REJECT_SIGNED,REJECT_SIGNED,True,False,3,3,,0.0253908354789018,"public signed-prefix verdict rejected: ['entry 1: KGC signature invalid', 'fault 2: predecessor mismatch']",A03_threshold_fault
+duplicate_record,REJECT_SIGNED,REJECT_SIGNED,True,False,4,4,,0.027014723047614,"public signed-prefix verdict rejected: ['entry 2: round continuity failure', 'entry 2: chain hash mismatch', 'entry 2: model continuity failure']",A03_threshold_fault
+omit_middle_record,REJECT_SIGNED,REJECT_SIGNED,True,False,2,2,,0.0218570604920387,public signed-prefix verdict rejected: ['fault 1: predecessor mismatch'],A03_threshold_fault
+swap_records,REJECT_SIGNED,REJECT_SIGNED,True,False,3,3,,0.0237185023725032,public signed-prefix verdict rejected: ['fault 1: predecessor mismatch'],A03_threshold_fault
+omit_tail_prefix_valid,ACCEPT,ACCEPT,True,False,2,2,0.8209411185234785,0.840404286980629,,A03_threshold_fault
+omit_tail_at_head,REJECT_CHAIN,REJECT_CHAIN,True,True,2,2,,0.4667245913296938,Error: event count differs: chain=3 signed=2,A03_threshold_fault
+wrong_receipt_hash,REJECT_CHAIN,REJECT_CHAIN,True,False,3,3,,0.5280326642096043,Error: chain mismatch receipt hash: 0x0000000000000000000000000000000000000000000000000000000000000000 != 0xdbdb26dbe3c1b4caf860f96c101ab0d4ee8e71542dad6b712291ee6bdbc31152,A03_threshold_fault
+wrong_receipt_block,REJECT_CHAIN,REJECT_CHAIN,True,False,3,3,,0.5236545242369175,Error: chain mismatch receipt block: 5 != 4,A03_threshold_fault
+wrong_receipt_gas,REJECT_CHAIN,REJECT_CHAIN,True,False,3,3,,0.5932349786162376,Error: chain mismatch receipt gas: 84372 != 84373,A03_threshold_fault
+modified_fault_reason,REJECT_SIGNED,REJECT_SIGNED,True,False,3,3,,0.0281672123819589,public signed-prefix verdict rejected: ['entry 2: KGC signature invalid'],A03_threshold_fault
+modified_fault_evidence_hash,REJECT_SIGNED,REJECT_SIGNED,True,False,3,3,,0.0263030435889959,public signed-prefix verdict rejected: ['entry 2: KGC signature invalid'],A03_threshold_fault
+worker_restart_full_head,ACCEPT,ACCEPT,True,True,3,3,0.6903354004025459,0.902572825551033,,A03_threshold_fault

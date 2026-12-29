@@ -1,0 +1,2 @@
+# CPython 3.13 x86_64 manylinux wheel; documented PyPI SHA256.
+pyblst==0.3.15 --hash=sha256:cc156bbe5fc1544f23055ecde82486fcd036ae6f0ee8951991d1b3da11f61872

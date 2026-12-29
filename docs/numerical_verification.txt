@@ -1,0 +1,5 @@
+PASS: Fig.4–10 data consistency, formal run counts, packing parity, scale means, dropout/audit cases, and audit replay repeats.
+Formal main comparison: 900 rounds; A40 scale: 110 rounds; communication R²=0.999999987063
+Frozen comparator records: 800; subsequent normal/scale runs excluding duplicate packed and reference rows: 1510
+Python 3.12.16
+Plot replay environment: NumPy 2.3.5, pandas 2.2.3, Matplotlib 3.10.8.

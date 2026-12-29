@@ -1,0 +1,4 @@
+case,tests,accept,reject_signed,reject_chain,correct,clean_records,faults
+A01_iid_signed_chain,19,8,7,4,19,51,0
+A02_noniid_signed_chain,19,8,7,4,19,51,0
+A03_threshold_fault,18,5,9,4,18,3,1

@@ -1,0 +1,7 @@
+archive_scheme_id,display_label,paper_title,doi,note
+Shen,PPFL-AA,A Privacy-Preserving Federated Learning Approach Ensuring the Accuracy of Aggregated Results,10.1109/JIOT.2026.3719300,Title-derived label proposed for this manuscript
+Cui-05F,DVFL-VC,Dual-Verifiable Federated Learning With Vector Commitments Against Collusion Attacks,10.1109/TDSC.2026.3674195,Title-derived label proposed for this manuscript; distinct from Dual-VFL
+VRAC-FL (Pack-1),VRAC-FL-NP,,,No packing
+VRAC-FL (Pack-51),VRAC-FL,,,Packing
+PriVeriFL-B-TD,PriVeriFL-B,,,Threshold decryption; TD described in text
+FLBL2-Baseline,FLBL2,,,Display label

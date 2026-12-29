@@ -1,0 +1,6 @@
+PASS author snapshot byte-for-byte equality with user-provided FLBL2-main.zip.
+PASS Python / JavaScript / bash syntax checks.
+PASS 5-process real localhost HTTP numerical fixture (2 rounds).
+PASS author payload logic mocked baseline/optimized (no EVM, no Kubo).
+PASS local Hardhat readiness RPC, chain ID 31337 (no contract deployment).
+PENDING actual author Solidity 0.8.20/OpenZeppelin build, deploy, Web3 wrapper, Kubo pin, independent audit and TinyCNN training: server execution required.

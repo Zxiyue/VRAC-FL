@@ -1,0 +1,3 @@
+fig05 ['FedAvg', 'Dual-VFL', 'FLBL2', 'VRAC-FL', 'DVFL-VC', 'PriVeriFL-A', 'PriVeriFL-B', 'PPFL-AA', 'VRAC-FL-NP']
+fig06 ['FLBL2', 'FedAvg', 'PriVeriFL-A', 'VRAC-FL', 'PriVeriFL-B', 'Dual-VFL', 'PPFL-AA', 'VRAC-FL-NP', 'DVFL-VC']
+All seven manuscript figure groups generated in regenerated/

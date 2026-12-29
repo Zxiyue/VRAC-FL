@@ -1,0 +1,114 @@
+[
+  {
+    "scheme": "Cui-05F",
+    "kind": "iid",
+    "archive": "cui05f_iid_20261222T025035Z_5698fc22.zip",
+    "container": "cui05f_iid_20261222T025035Z_5698fc22.zip",
+    "sha256": "2d98a97b0cd6d16315fca2526acffaa6846a060679e8b8b24da789561fb791a5"
+  },
+  {
+    "scheme": "Cui-05F",
+    "kind": "noniid",
+    "archive": "cui05f_noniid_20261222T030135Z_9a4a6476.zip",
+    "container": "cui05f_noniid_20261222T030135Z_9a4a6476.zip",
+    "sha256": "ba36794baefbb72b570b9e77dabce45fe85ea1dc47aa893132490761953f7b81"
+  },
+  {
+    "scheme": "Dual-VFL",
+    "kind": "iid",
+    "archive": "dual08_iid_honest_20261222T152654Z_27ae265c(1).zip",
+    "container": "dual08_iid_honest_20261222T152654Z_27ae265c(1).zip",
+    "sha256": "49be6acbdb8a182bc565e7158055c9bf4b9323d93a66d3ed38bce32871833ffc"
+  },
+  {
+    "scheme": "Dual-VFL",
+    "kind": "noniid",
+    "archive": "dual08_noniid_honest_20261222T153018Z_5daee023(1).zip",
+    "container": "dual08_noniid_honest_20261222T153018Z_5daee023(1).zip",
+    "sha256": "1d2d4556bf58310896389a4dd594b886391fdffc653e8393e1dfb6aabe98f806"
+  },
+  {
+    "scheme": "FLBL2-Baseline",
+    "kind": "iid",
+    "archive": "flbl207a_baseline_iid_20261220T151456Z_2c45c0da.zip",
+    "container": "flbl207a_baseline_iid_20261220T151456Z_2c45c0da.zip",
+    "sha256": "d83c3dc4fd6537f90fb19eafcbb2c1ed784efab52a94df2b7ea8875d8c26d0f9"
+  },
+  {
+    "scheme": "FLBL2-Baseline",
+    "kind": "noniid",
+    "archive": "flbl207a_baseline_noniid_20261220T152156Z_7d88c19a.zip",
+    "container": "flbl207a_baseline_noniid_20261220T152156Z_7d88c19a.zip",
+    "sha256": "47258cde2aa2c01aa297889dcd95c6a389dd586f7e67216b5e86f4e503aeab71"
+  },
+  {
+    "scheme": "FLBL2-Optimized",
+    "kind": "iid",
+    "archive": "flbl207a_optimized_iid_20261220T151829Z_25d9a8a4.zip",
+    "container": "flbl207a_optimized_iid_20261220T151829Z_25d9a8a4.zip",
+    "sha256": "ca4197e11a15409cc5e7a48a926a24f1cf93bc975f6e53ed4f1dcefd5d2875bf"
+  },
+  {
+    "scheme": "FLBL2-Optimized",
+    "kind": "noniid",
+    "archive": "flbl207a_optimized_noniid_20261220T152528Z_9dded791.zip",
+    "container": "flbl207a_optimized_noniid_20261220T152528Z_9dded791.zip",
+    "sha256": "a89a4307c488811d62e71e68848a1df04fbc09961990d21dde90198483e6111f"
+  },
+  {
+    "scheme": "FedAvg",
+    "kind": "iid",
+    "archive": "v37_fair_FedAvg_20261217T185157Z_469d06de.zip",
+    "container": "v37_suite_20261217T182736Z_946d7b68(1).zip",
+    "sha256": "2c1d98eb5fd69a836cc2789e64013ffa40392ec9e4ab04afdae92634aec26324"
+  },
+  {
+    "scheme": "FedAvg",
+    "kind": "noniid",
+    "archive": "v37_fair_FedAvg_20261217T192548Z_afb9b37c.zip",
+    "container": "v37_suite_20261217T182736Z_946d7b68(1).zip",
+    "sha256": "4c840e618df5dba19299a91a810cbb6848852194947a75d613a71c8ea3454192"
+  },
+  {
+    "scheme": "PriVeriFL-A",
+    "kind": "iid",
+    "archive": "pri_A_iid_20261219T094639Z_7bd4a25e.zip",
+    "container": "pri_A_iid_20261219T094639Z_7bd4a25e.zip",
+    "sha256": "4c546b7518c4c1806f4ee48902ea5a44cbaf3bffa57c284d18b8b9ad163a847d"
+  },
+  {
+    "scheme": "PriVeriFL-A",
+    "kind": "noniid",
+    "archive": "pri_A_noniid_20261219T101525Z_a9797de1.zip",
+    "container": "pri_A_noniid_20261219T101525Z_a9797de1.zip",
+    "sha256": "d4777e1f3ba56e5e568c558edca691d82428fedb48cea55f967d2b65b718cdb7"
+  },
+  {
+    "scheme": "PriVeriFL-B-TD",
+    "kind": "iid",
+    "archive": "pri_B_iid_20261219T095927Z_ac9572e4.zip",
+    "container": "pri_B_iid_20261219T095927Z_ac9572e4.zip",
+    "sha256": "ca682c35efb8bbe40fb62521ae31a69456a3ad62b280c0c31be72a0a4c7709cc"
+  },
+  {
+    "scheme": "PriVeriFL-B-TD",
+    "kind": "noniid",
+    "archive": "pri_B_noniid_20261219T102813Z_dc18518b.zip",
+    "container": "pri_B_noniid_20261219T102813Z_dc18518b.zip",
+    "sha256": "5770d998ed754f04da03dc104b28cf68a9c490aac57bea1cf942a4b033ddc8f6"
+  },
+  {
+    "scheme": "Shen",
+    "kind": "iid",
+    "archive": "shen_iid_20261219T115529Z_874c3765.zip",
+    "container": "shen_iid_20261219T115529Z_874c3765.zip",
+    "sha256": "2f064a7377fead6aa5feadb60e7db17f994429c5c834d393cf5f0d233792f509"
+  },
+  {
+    "scheme": "Shen",
+    "kind": "noniid",
+    "archive": "shen_noniid_20261219T145505Z_ef448d1e.zip",
+    "container": "shen_noniid_20261219T145505Z_ef448d1e.zip",
+    "sha256": "71b0a5b94c4c401199a5bd86d88f205c775e31d6bff34adb71855e0ab009c360"
+  }
+]

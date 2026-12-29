@@ -1,0 +1,7 @@
+dropout_rate_pct,available_share_clients,threshold,recovery
+0,10,6,Success
+10,9,6,Success
+20,8,6,Success
+30,7,6,Success
+40,6,6,Success
+50,5,6,Abort

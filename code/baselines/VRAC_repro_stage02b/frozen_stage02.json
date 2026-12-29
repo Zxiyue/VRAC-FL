@@ -1,0 +1,30 @@
+{
+  "archives": [
+    {
+      "name": "pri_A_iid_20261219T094639Z_7bd4a25e.zip",
+      "sha256": "4c546b7518c4c1806f4ee48902ea5a44cbaf3bffa57c284d18b8b9ad163a847d"
+    },
+    {
+      "name": "pri_A_noniid_20261219T101525Z_a9797de1.zip",
+      "sha256": "d4777e1f3ba56e5e568c558edca691d82428fedb48cea55f967d2b65b718cdb7"
+    },
+    {
+      "name": "pri_B_iid_20261219T095927Z_ac9572e4.zip",
+      "sha256": "ca682c35efb8bbe40fb62521ae31a69456a3ad62b280c0c31be72a0a4c7709cc"
+    },
+    {
+      "name": "pri_B_noniid_20261219T102813Z_dc18518b.zip",
+      "sha256": "5770d998ed754f04da03dc104b28cf68a9c490aac57bea1cf942a4b033ddc8f6"
+    }
+  ],
+  "source_sha256": {
+    "pri_toolbox_http.py": "01d700eac54d8ca21a4b9dbfc8918a875c2cd8b60e0a8a4c5c319963e6eaf19f",
+    "SHA256SUMS": "7a3b04232fb97e6080700fc41c69649324c1ce5b1be6e33ee1d5076428ee558c",
+    "fair_http.py": "46fb573e1063f7f7abece46a581a840d3025d7baaad4f30972be3e4af28e25b8",
+    "paper_pri.py": "9a31c1abba0a74cbbce4f64fe608397bcdd742a55e1281b0893d5fa5e8edaacb",
+    "pri_packing.py": "ae6f32a727e5a5d662fb623936b05dbab0b5298948e899004cb426b8930c5481",
+    "paper_repro_crypto.py": "275706bf1a16407b64c0a43f9aea5e1137f3272a716910deefe0a68ffc2c4a90",
+    "ToolboxBridge.java": "8ca4126e1923316204f5c950f13073be2bbc673e5464f1573cfb3cf87e13524b",
+    "paillier-2048.jar": "db9ae61606acd4960df22f0fd7e17d6f5a5b169fd0c635a7b5caa7c8d6417bb1"
+  }
+}

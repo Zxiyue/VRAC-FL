@@ -1,0 +1,51 @@
+{
+  "suite_archive": "v39mnistfedavg_20261224T174939Z_ec143c81_SUITE(1).zip",
+  "suite_sha256": "27c7611acc6cf1c8834aec8d26266cc8cada1e58af77ffab1ff321016647a570",
+  "formal_cases": [
+    {
+      "model": "medium",
+      "archive": "v39mnistfedavg_20261224T174939Z_ec143c81_F02_medium_formal(1).zip",
+      "archive_sha256": "764d4324a45bf683d846e4a8519e02c4fb0ce8c021e1288effb60244a88c2a4c",
+      "manifest_entries": 128,
+      "overlay_source_present_verified": 8,
+      "model_hashes_verified": 51,
+      "rounds_verified": 50,
+      "reference_archive": "v39ext_train_20261222T205933Z_3fdbf4c8.zip",
+      "reference_archive_sha256": "cb379ac71e3da91052c0e527b2ba5d2a716556af7ba378cb9d3c2b50d09436d4",
+      "reference_excerpt_manifest_verified": true,
+      "reference_original_archive_reopened": false,
+      "initial_hash": "2175162780d62587012525c3d1e2bb26cf379dc4f668673cb0cf0a5bfbb9c4b5",
+      "partition_sha256": "84bfe4d12e0572e302557117fe73109a64fe0167a766e0992eb813211429381e",
+      "matched_reference_rounds": 50,
+      "raw_data_sha256_match": true,
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "torch": "2.8.0+cu128",
+      "status": "PASS"
+    },
+    {
+      "model": "large",
+      "archive": "v39mnistfedavg_20261224T174939Z_ec143c81_F04_large_formal(1).zip",
+      "archive_sha256": "ed40935f1d446e74a67fd50d9748eb7a403b6557e42833cd55807c25c882d302",
+      "manifest_entries": 128,
+      "overlay_source_present_verified": 8,
+      "model_hashes_verified": 51,
+      "rounds_verified": 50,
+      "reference_archive": "v39ext_train_20261222T212719Z_11d86b63.zip",
+      "reference_archive_sha256": "cf06f33bdd2232e59f848a3d07027c05e3a5d4a8bd73941b858f04b8df9d78cf",
+      "reference_excerpt_manifest_verified": true,
+      "reference_original_archive_reopened": false,
+      "initial_hash": "e9c7ec40be1bf484328b175c08082977b98601a799aa4c937bff9aee6aa964d1",
+      "partition_sha256": "84bfe4d12e0572e302557117fe73109a64fe0167a766e0992eb813211429381e",
+      "matched_reference_rounds": 50,
+      "raw_data_sha256_match": true,
+      "gpu": "NVIDIA GeForce RTX 3090",
+      "torch": "2.8.0+cu128",
+      "status": "PASS"
+    }
+  ],
+  "suite_manifest_entries": 17,
+  "suite_overlay_source_present_verified": 8,
+  "pilot_reported_pass": 2,
+  "pilot_reported_rounds": 4,
+  "pilot_original_archives_provided": false
+}

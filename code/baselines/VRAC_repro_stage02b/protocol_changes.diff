@@ -1,0 +1,312 @@
+--- original/pri_toolbox_http.py	2026-12-22 12:28:51.220901056 +0900
++++ pri_active_http.py	2026-12-22 12:32:29.798825097 +0900
+@@ -1,4 +1,4 @@
+-"""Stage 02: PriVeriFL-A/B loopback HTTP integration, no simulated PHE."""
++"""Stage 02B: controlled single-round dynamic participation diagnostic; TD only."""
+ from __future__ import annotations
+ import argparse, contextlib, csv, datetime, hashlib, json, math, multiprocessing as mp
+ import os, secrets, shutil, subprocess, sys, tempfile, threading, time, traceback, uuid, zipfile
+@@ -13,6 +13,7 @@
+ from vrac.auth import canonical, new_signer, public_pem, sign, verify
+ from vrac.records import model_hash
+ from evidence import check
++from active_policy import roster, validate_packet, recovery_ids
+ 
+ # fh.HTTP.call uses this module-global table in every child process.
+ fh.EDGES = tuple(dict.fromkeys((*fh.EDGES, "CLIENT->CLIENT")))
+@@ -64,7 +65,7 @@
+                 except Exception as e:
+                     # Only allow-listed public error labels; no local updates/keys in logs.
+                     safe={"homomorphic hash mismatch","invalid signatures","invalid active set",
+-                          "wrong model context","bad share context","below threshold"}
++                          "wrong model context","bad share context","below threshold","incomplete exchange"}
+                     reason=str(e) if str(e) in safe else type(e).__name__
+                     raw=fh.wire_encode(dict(ok=False,error=reason),width)
+                 self.send_response(200); self.send_header("Content-Length",str(len(raw)))
+@@ -118,10 +119,8 @@
+             local=fl.vector(model)
+         return local,time.perf_counter()-start
+     def validate(self,b):
+-        check(b["r"]==self.r and b["Z"]==[1]*len(self.ids)
+-            and b["n"]==sum(self.weights.values()),"invalid active set")
+-        check(len(b["proofs"])==len(self.ids),"invalid signatures")
+-        for i,p in zip(self.ids,b["proofs"],strict=True):
++        active=validate_packet(self.ids,self.weights,self.i,self.r,b)
++        for i,p in zip(active,b["proofs"],strict=True):
+             h,w=p["hash"],p["weight"]
+             check((h["i"],h["r"])==(i,self.r) and w==dict(i=i,r=self.r,n=self.weights[i])
+                 and verify(self.pubkeys[i],h,p["sig_h"]) and verify(self.pubkeys[i],w,p["sig_n"]),"invalid signatures")
+@@ -156,7 +155,11 @@
+             return dict(record=rec,train_s=train_s,crypto_s=time.perf_counter()-started)
+         if path=="/aggregate":
+             started=time.perf_counter();check(self.packet is None,"wrong model context")
+-            b=x["packet"];self.validate(b);self.packet=b;self.tag=payload_hash(b)
++            b=x["packet"];self.validate(b)
++            active=[i for i,z in zip(self.ids,b["Z"]) if z]
++            self.decryptors=roster(active,x["decryptors"])
++            check(self.i in self.decryptors,"invalid active set")
++            self.packet=b;self.tag=payload_hash(b)
+             if self.mode=="A":
+                 h=self.finalize([self.java.call("DEC",c) for c in b["A"]])
+                 return dict(hash=h,verify_s=time.perf_counter()-started)
+@@ -168,7 +171,7 @@
+         if path=="/receive_share":
+             check(self.mode=="B" and self.packet is not None,"bad share context")
+             i=x["i"]; vals=x["A"]
+-            check(x["r"]==self.r and x["tag"]==self.tag and i in self.ids and i!=self.i
++            check(x["r"]==self.r and x["tag"]==self.tag and i in self.decryptors and i!=self.i
+                 and len(vals)==len(self.packet["A"]) and all(0<int(v)<self.java.n**2
+                 and math.gcd(int(v),self.java.n)==1 for v in vals),"bad share context")
+             with self.lock:
+@@ -177,7 +180,7 @@
+         if path=="/exchange":
+             check(self.mode=="B" and self.packet is not None and x["r"]==self.r,"bad share context")
+             start=time.perf_counter();urls={int(i):v for i,v in x["urls"].items()}
+-            check(sorted(urls)==self.ids,"invalid active set")
++            check(sorted(urls)==self.decryptors,"invalid active set")
+             others={i:u for i,u in urls.items() if i!=self.i}
+             msg=dict(i=self.i,r=self.r,tag=self.tag,A=self.inbox[self.i])
+             self.http.many(others,"CLIENT","/receive_share",{i:msg for i in others})
+@@ -185,14 +188,11 @@
+         if path=="/finish":
+             check(self.mode=="B" and self.packet is not None and x["r"]==self.r,"bad share context")
+             start=time.perf_counter()
+-            check(len(self.inbox)>=self.t,"below threshold")
+-            check(sorted(self.inbox)==self.ids,"incomplete all-online share exchange")
+-            # Each recipient uses its own share and t-1 distinct received shares.
+-            use=[self.i]+[i for i in self.ids if i!=self.i][:self.t-1]
++            use=recovery_ids(self.decryptors,self.i,self.inbox,self.t)
+             plain=[self.java.call("COMBINE",*(f"{i}:{self.inbox[i][j]}" for i in use))
+                    for j in range(len(self.packet["A"]))]
+             h=self.finalize(plain)
+-            return dict(hash=h,verify_s=time.perf_counter()-start,consumed=len(use))
++            return dict(hash=h,verify_s=time.perf_counter()-start,consumed=len(use),used_ids=use)
+         raise ValueError("unknown client route")
+ 
+ class Server:
+@@ -205,16 +205,20 @@
+         if path=="/shutdown":self.java.close();return True
+         check(path=="/round" and x["r"]==self.r+1,"wrong model context");self.r=x["r"]
+         urls={int(i):v for i,v in x["urls"].items()};check(sorted(urls)==self.ids,"invalid active set")
+-        def send(path,msg):return self.http.many(urls,"CLIENT",path,{i:msg for i in self.ids})
++        active=roster(self.ids,x["uploaders"])
++        decryptors=roster(active,x["decryptors"])
++        check(self.mode=="B" or decryptors==active,"invalid active set")
++        def send(path,msg,who):
++            return self.http.many({i:urls[i] for i in who},"CLIENT",path,{i:msg for i in who})
+         phases={};started=time.perf_counter()
+         def stamp(label):
+             nonlocal started
+             now=time.perf_counter();phases[label]=now-started;started=now
+         ctx=dict(r=self.r,hash=self.hash)
+         if self.r==1:ctx["model"]=self.model
+-        rec=send("/train",ctx);stamp("parallel_train_upload_s")
++        rec=send("/train",ctx,active);stamp("parallel_train_upload_s")
+         parts=[];proofs=[];ws=[];bs=np.zeros(self.cfg["d"],dtype=object)
+-        for i in self.ids:
++        for i in active:
+             z=rec[i]["record"];p=z["proof"];w=p["weight"]["n"]
+             check(z["i"]==i and z["r"]==self.r and w==self.cfg["weights"][i],"bad upload")
+             a=z["A"]
+@@ -229,24 +233,31 @@
+             c=cs[0]
+             for y in cs[1:]:c=self.java.call("ADD",c,y)
+             agg.append(c)
+-        packet=dict(r=self.r,Z=[1]*len(self.ids),A=agg,MB=bs.tolist(),n=sum(ws),proofs=proofs)
++        packet=dict(r=self.r,Z=[int(i in active) for i in self.ids],A=agg,MB=bs.tolist(),n=sum(ws),proofs=proofs)
+         stamp("aggregate_s")
+-        if x.get("tamper"):packet["MB"][0]+=1
+-        timings={i:{k:rec[i][k] for k in ("train_s","crypto_s")} for i in self.ids}
+-        result=send("/aggregate",dict(packet=packet));stamp("parallel_aggregate_broadcast_s")
++        case=x["case"]
++        if case=="tamper_mb":packet["MB"][0]+=1
++        elif case=="tamper_n":packet["n"]+=1
++        elif case=="tamper_z":packet["Z"][active[-1]-1]=0
++        timings={i:{k:rec[i][k] for k in ("train_s","crypto_s")} for i in active}
++        result=send("/aggregate",dict(packet=packet,decryptors=decryptors),decryptors);stamp("parallel_aggregate_broadcast_s")
+         share_messages=0
+         if self.mode=="B":
+-            for i in self.ids:timings[i].update(result[i])
+-            ex=send("/exchange",dict(r=self.r,urls=urls));stamp("parallel_share_exchange_s")
++            for i in decryptors:timings[i].update(result[i])
++            ex=send("/exchange",dict(r=self.r,urls={i:urls[i] for i in decryptors}),decryptors);stamp("parallel_share_exchange_s")
+             share_messages=sum(v["sent"] for v in ex.values())
+-            check(share_messages==len(self.ids)*(len(self.ids)-1),"incomplete broadcast")
+-            for i in self.ids:timings[i].update(ex[i])
+-            result=send("/finish",dict(r=self.r));stamp("parallel_combine_verify_s")
++            check(share_messages==len(decryptors)*(len(decryptors)-1),"incomplete broadcast")
++            for i in decryptors:timings[i].update(ex[i])
++            # Every available recipient uses at least the threshold; a below-threshold
++            # fixture actually exchanges its available shares before being rejected.
++            result=send("/finish",dict(r=self.r),decryptors);stamp("parallel_combine_verify_s")
+         hashes={z["hash"] for z in result.values()};check(len(hashes)==1,"model mismatch")
+         self.hash=next(iter(hashes));self.model=None
+-        for i in self.ids:timings[i]["verify_s"]=result[i]["verify_s"]
+-        return dict(hash=self.hash,phases=phases,client_stage_times=timings,uploads=len(self.ids),
+-            verified_clients=len(result),share_messages=share_messages)
++        for i in decryptors:timings[i]["verify_s"]=result[i]["verify_s"]
++        return dict(hash=self.hash,phases=phases,client_stage_times=timings,uploads=len(active),
++            uploaders=active,decryptors=decryptors,active_vector=packet["Z"],denominator=packet["n"],
++            verified_clients=len(result),share_messages=share_messages,
++            combined_ids={i:v.get("used_ids",[]) for i,v in result.items()})
+ 
+ class Runner:
+     def __init__(self,args,initial,parts,fixture=None):
+@@ -290,13 +301,20 @@
+             shutil.rmtree(keys);self.setup_s=time.perf_counter()-start
+             return self
+         except BaseException:self.close();raise
+-    def run(self,r,tamper=False):
++    def run(self,r,uploaders,decryptors,case):
+         with self.count.get_lock():self.count[:]=[0]*len(fh.EDGES)
+         start=time.perf_counter()
+-        res=self.control.call(self.server["url"],"CS","/round",dict(r=r,urls=self.urls,tamper=tamper),measure=False)
++        res=self.control.call(self.server["url"],"CS","/round",dict(r=r,urls=self.urls,uploaders=uploaders,decryptors=decryptors,case=case),measure=False)
+         wall=time.perf_counter()-start;by=dict(zip(fh.EDGES,map(int,self.count[:])))
+-        self.model=self.control.call(self.urls[1],"CLIENT","/snapshot",{},measure=False)
++        self.model=self.control.call(self.urls[decryptors[0]],"CLIENT","/snapshot",{},measure=False)
+         check(model_hash(self.model)==res["hash"],"finalized model mismatch")
++        # External, unmetered diagnostic snapshots; no plaintext handed to CS.
++        for i in decryptors:
++            check(model_hash(self.control.call(self.urls[i],"CLIENT","/snapshot",{},measure=False))==res["hash"],"recipient model mismatch")
++        for i in set(uploaders)-set(decryptors):
++            check(model_hash(self.control.call(self.urls[i],"CLIENT","/snapshot",{},measure=False))==model_hash(self.initial),"offline recipient advanced")
++        for i in set(self.urls)-set(uploaders):
++            check(self.control.call(self.urls[i],"CLIENT","/snapshot",{},measure=False) is None,"excluded client unexpectedly trained")
+         check((by["CLIENT->CLIENT"]>0)==(self.args.mode=="B"),"peer traffic mismatch")
+         return dict(**res,wall_clock_s=wall,online_wall_s=wall,http_bytes=sum(by.values()),http_MiB=sum(by.values())/2**20,
+             bytes_by_direction=by)
+@@ -312,63 +330,75 @@
+         if hasattr(self,"tmp"):self.tmp.cleanup()
+     def __exit__(self,*exc):self.close()
+ 
++CASES={
++    "A_all": ("A",[1,2,3,4,5],[1,2,3,4,5],None),
++    "A_missing_upload": ("A",[1,3,5],[1,3,5],None),
++    "B_all": ("B",[1,2,3,4,5],[1,2,3,4,5],None),
++    "B_missing_upload": ("B",[1,3,5],[1,3,5],None),
++    "B_missing_share": ("B",[1,2,3,4,5],[2,4,5],None),
++    "B_below_threshold": ("B",[1,2,3,4,5],[2,5],"below threshold"),
++    "A_tamper_n": ("A",[1,3,5],[1,3,5],"invalid active set"),
++    "B_tamper_z": ("B",[1,3,5],[1,3,5],"invalid active set"),
++    "B_tamper_mb": ("B",[1,3,5],[1,3,5],"homomorphic hash mismatch"),
++}
++
+ def main():
+     p=argparse.ArgumentParser()
+-    p.add_argument("mode",choices=["A","B"]);p.add_argument("--kind",choices=["iid","noniid"],default="iid")
+-    p.add_argument("--rounds",type=int,default=1);p.add_argument("--device",default="cuda:0")
+-    p.add_argument("--data",default="/root/VRAC/data");p.add_argument("--toolbox",required=True)
+-    p.add_argument("--fixture",action="store_true");p.add_argument("--tamper",action="store_true")
++    p.add_argument("--case",choices=CASES,required=True)
++    p.add_argument("--toolbox",required=True)
+     p.add_argument("--home",default="/root/VRAC")
+-    args=p.parse_args();check(args.rounds>=1 and (not args.tamper or args.fixture and args.rounds==1),"invalid run")
++    args=p.parse_args();args.mode,active,decryptors,expected_rejection=CASES[args.case]
++    args.data="unused-fixture";args.device="cpu"
+     os.umask(0o077)
+-    tag="pri_"+args.mode+"_"+args.kind+"_"+datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ_")+uuid.uuid4().hex[:8]
+-    out=Path(args.home)/"outputs/repro_stage02"/tag;out.mkdir(parents=True)
++    tag="pri02b_"+args.case+"_"+datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ_")+uuid.uuid4().hex[:8]
++    out=Path(args.home)/"outputs/repro_stage02b"/tag;out.mkdir(parents=True)
+     status="FAIL";started=time.perf_counter()
+     try:
+-        dump(out/"config.json",dict(**vars(args),scope="loopback HTTP bodies, no independent public audit; original full-model weighted aggregation, 5 clients; trusted bootstrap excluded; ECDSA/AES-GCM/PyCryptodome P256 adapter; no DKG"))
+-        source=[HERE/"pri_toolbox_http.py",BASE/"SHA256SUMS",BASE/"fair_http.py",BASE/"paper_pri.py",BASE/"pri_packing.py",BASE/"paper_repro_crypto.py",Path(args.toolbox)/"ToolboxBridge.java",Path(args.toolbox)/"paillier-2048.jar"]
++        # Fixture-only, deliberately spans >2 slots and has unequal weights.
++        d=101;initial=[0.0]*d;weights={1:7000,2:9000,3:11000,4:15000,5:18000}
++        parts={i:range(n) for i,n in weights.items()}
++        ints={i:[(-1)**(i+j)*((100003*i+987654*j)%99000000+1) for j in range(d)] for i in weights}
++        fixture={i:[v/pp.SCALE for v in q] for i,q in ints.items()}
++        oracle=[sum(weights[i]*ints[i][j] for i in active)/(pp.SCALE*sum(weights[i] for i in active)) for j in range(d)]
++        tamper=args.case.split("_",1)[1]
++        dump(out/"config.json",dict(case=args.case,mode=args.mode,scope="controlled single round; no FL; no DKG",
++            modulus_bits=2048,threshold=3,dimension=d,weights=weights,uploaders=active,decryptors=decryptors,expected_rejection=expected_rejection))
++        source=[HERE/"pri_active_http.py",HERE/"active_policy.py",HERE/"original/pri_toolbox_http.py",BASE/"SHA256SUMS",
++                BASE/"fair_http.py",BASE/"paper_pri.py",BASE/"pri_packing.py",BASE/"paper_repro_crypto.py",
++                Path(args.toolbox)/"ToolboxBridge.java",Path(args.toolbox)/"paillier-2048.jar"]
+         dump(out/"source.json",{str(f):sha(f) for f in source})
+-        fixture=None
+-        if args.fixture:
+-            initial=[0.0]*9;parts={i:list(range(12000)) for i in range(1,6)}
+-            fixture={i:[(-1)**(i+j)*(i+j)/100 for j in range(9)] for i in parts}
+-        else:
+-            from assets33 import load
+-            from vrac import fl
+-            initial=load("initial");parts={int(i):p for i,p in load(args.kind).items()}
+-            train,test=fl.dataset("mnist",args.data,False);model=fl.make_tinycnn()
+-            check(sorted(j for v in parts.values() for j in v)==list(range(len(train))),"partition mismatch")
+-            dump(out/"dataset.json",dict(train_sha256=hashlib.sha256(train.data.numpy().tobytes()).hexdigest(),test_sha256=hashlib.sha256(test.data.numpy().tobytes()).hexdigest()))
+-        dump(out/"model_0.json",initial);dump(out/"partition.json",parts)
+         with Runner(args,initial,parts,fixture) as run:
+             dump(out/"setup.json",dict(setup_s=run.setup_s,keygen_s=run.keygen_s,packing=run.packing.evidence(),
+-                client_pids={i:v["pid"] for i,v in run.clients.items()},server_pid=run.server["pid"],client_java_pids={i:v["java_pid"] for i,v in run.clients.items()},server_java_pid=run.server["java_pid"],jar_sha256=JAR_SHA))
+-            for r in range(1,args.rounds+1):
+-                if args.tamper:
+-                    try:run.run(r,tamper=True)
+-                    except ValueError as e:
+-                        check(str(e)=="homomorphic hash mismatch","unexpected rejection: "+str(e))
+-                        dump(out/"tamper.json",dict(status="PASS",reason=str(e)));break
+-                    raise AssertionError("tampered aggregation accepted")
+-                a=run.run(r);check(a["verified_clients"]==5 and a["uploads"]==5,"incomplete round")
+-                if fixture is not None:
+-                    expected=np.mean([np.rint(np.asarray(v)*pp.SCALE)/pp.SCALE for v in fixture.values()],axis=0)
+-                    check(np.max(np.abs(np.asarray(run.model)-expected))<1e-12,"fixture oracle mismatch")
+-                    metrics=dict(test_accuracy=None,test_loss=None)
+-                else:
+-                    fl.restore(model,run.model);metrics=fl.evaluate(model,test,device=args.device);model.cpu()
+-                dump(out/f"detail_{r}.json",a);dump(out/f"model_{r}.json",run.model)
+-                by=a["bytes_by_direction"]; rec=dict(round=r,mode=args.mode,kind=args.kind,fixture=args.fixture,
+-                    wall_clock_s=a["wall_clock_s"],http_bytes=a["http_bytes"],http_MiB=a["http_MiB"],
+-                    cs_tx_bytes=by["CS->CLIENT"],cs_rx_bytes=by["CLIENT->CS"],peer_http_bytes=by["CLIENT->CLIENT"],
+-                    client_tx_bytes=by["CLIENT->CS"]+by["CLIENT->CLIENT"],client_rx_bytes=by["CS->CLIENT"]+by["CLIENT->CLIENT"],
+-                    share_messages=a["share_messages"],accuracy_pct=metrics["test_accuracy"],loss=metrics["test_loss"],model_sha256=a["hash"])
+-                f=out/"rounds.csv"
+-                with f.open("a",newline="") as fp:
+-                    writer=csv.DictWriter(fp,fieldnames=list(rec))
+-                    if r==1:writer.writeheader()
+-                    writer.writerow(rec)
+-                print(rec,flush=True)
++                client_pids={i:v["pid"] for i,v in run.clients.items()},server_pid=run.server["pid"],
++                client_java_pids={i:v["java_pid"] for i,v in run.clients.items()},server_java_pid=run.server["java_pid"],jar_sha256=JAR_SHA))
++            if expected_rejection:
++                try:run.run(1,active,decryptors,tamper)
++                except ValueError as e:
++                    check(str(e)==expected_rejection,"unexpected rejection: "+str(e))
++                    # From the diagnostic controller only: every would-be uploader
++                    # must still have its initial model. No candidate is published.
++                    for i in active:
++                        model=run.control.call(run.urls[i],"CLIENT","/snapshot",{},measure=False)
++                        check(model is not None and model_hash(model)==model_hash(initial),"rejected round changed model")
++                    by=dict(zip(fh.EDGES,map(int,run.count[:])))
++                    if args.case=="B_below_threshold":check(by["CLIENT->CLIENT"]>0,"no real peer exchange")
++                    dump(out/"gate.json",dict(status="PASS",rejected=True,reason=str(e),unchanged_model=True,bytes_by_direction=by))
++                else:raise AssertionError("invalid case accepted")
++            else:
++                a=run.run(1,active,decryptors,tamper)
++                check(a["verified_clients"]==len(decryptors) and a["uploads"]==len(active),"wrong roster")
++                check(a["denominator"]==sum(weights[i] for i in active),"wrong denominator")
++                check(a["share_messages"]==(len(decryptors)*(len(decryptors)-1) if args.mode=="B" else 0),"wrong number of peer messages")
++                if args.mode=="B":
++                    for i,used in a["combined_ids"].items():
++                        check(len(used)==3 and len(set(used))==3 and int(i) in used and set(used)<=set(decryptors),"wrong recovery subset")
++                err=float(np.max(np.abs(np.asarray(run.model)-np.asarray(oracle))))
++                check(err<1e-12,"fixture oracle mismatch")
++                dump(out/"detail.json",a)
++                dump(out/"gate.json",dict(status="PASS",rejected=False,oracle_max_abs_error=err,
++                    model_sha256=a["hash"],recipient_hashes_equal=True,uploads=a["uploads"],verified_clients=a["verified_clients"],
++                    share_messages=a["share_messages"],combined_ids=a["combined_ids"]))
++        print("Gate:",(out/"gate.json").read_text().strip(),flush=True)
+         status="PASS"
+     finally:
+         dump(out/"status.json",dict(status=status,elapsed_s=time.perf_counter()-started))
+@@ -376,7 +406,8 @@
+         with zipfile.ZipFile(dest/(tag+".zip"),"x",zipfile.ZIP_DEFLATED) as z:
+             for f in sorted(out.rglob("*")):
+                 if f.is_file():z.write(f,f.relative_to(out))
+-            z.write(HERE/"pri_toolbox_http.py","source/pri_toolbox_http.py")
++            for path in ("pri_active_http.py","active_policy.py","original/pri_toolbox_http.py"):
++                z.write(HERE/path,"source/"+path)
+         print(status,dest/(tag+".zip"),flush=True)
+ 
+ if __name__=="__main__":main()

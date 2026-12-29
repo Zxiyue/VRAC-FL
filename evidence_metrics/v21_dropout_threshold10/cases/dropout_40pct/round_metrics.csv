@@ -1,0 +1,2 @@
+round,wall_s,status,reason,requested_uploads,requested_shares,accepted_uploads,accepted_shares,accuracy_pct,test_loss,http_payload_bytes
+1,66.625247,SUCCESS,,6,6,6,6,88.36,0.4271284889022457,8302650

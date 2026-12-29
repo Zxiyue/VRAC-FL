@@ -1,0 +1,4 @@
+case,uploads,shares,outcome,model_unchanged,fault_records,attempt_s
+D09_threshold_U2_S2,2.0,2.0,THRESHOLD_UNREACHED,True,1,11.803512340411544
+D10_threshold_U5_S2,5.0,2.0,THRESHOLD_UNREACHED,True,1,9.988607419654727
+D11_process_disconnect,,,CONNECTION_REFUSED,True,0,

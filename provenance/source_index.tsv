@@ -1,0 +1,28 @@
+local_filename	archive_member
+baseline_rounds.csv	extracted/history/VRAC_FL_branch_handoff_20261223/evidence/baseline_acceptance/results/rounds.csv
+baseline_summary.csv	extracted/history/VRAC_FL_branch_handoff_20261223/evidence/baseline_acceptance/results/summary.csv
+baseline_frozen_archives.json	extracted/history/VRAC_FL_branch_handoff_20261223/evidence/baseline_acceptance/frozen_archives.json
+baseline_inventory.json	extracted/history/VRAC_FL_branch_handoff_20261223/evidence/baseline_acceptance/results/inventory.json
+v37_horizontal_summary.csv	extracted/history/VRAC_FL_branch_handoff_20261223/evidence/v37_horizontal/VRAC_v37_horizontal/results/summary.csv
+v39_rounds.csv	extracted/v39/VRAC_v39_analysis_and_figures/formal_rounds.csv
+v39_summary.csv	extracted/v39/VRAC_v39_analysis_and_figures/formal_summary.csv
+packing_rounds.csv	extracted/v39/VRAC_v39_packing_ablation_analysis/formal_rounds.csv
+packing_summary.csv	extracted/v39/VRAC_v39_packing_ablation_analysis/formal_summary.csv
+packing_paired.csv	extracted/v39/VRAC_v39_packing_ablation_analysis/paired_comparison.csv
+recent_rounds.csv	extracted/v39/recent/recent_rounds.csv
+recent_summary.csv	extracted/v39/recent/recent_summary.csv
+fedavg50_rounds.csv	extracted/v39/VRAC_v39_followup_analysis/fedavg_rounds.csv
+dropout_summary.csv	extracted/v39/VRAC_v39_followup_analysis/dropout_summary.csv
+dropout_boundaries.csv	extracted/v39/VRAC_v39_followup_analysis/dropout_boundaries.csv
+dropout_rounds.csv	extracted/v39/VRAC_v39_followup_analysis/dropout_rounds.csv
+audit_cases.csv	extracted/v39/VRAC_v39_followup_analysis/audit_cases.csv
+audit_summary.csv	extracted/v39/VRAC_v39_followup_analysis/audit_summary.csv
+v38_audit_offline.csv	extracted/history/VRAC_FL_branch_handoff_20261223/evidence/v38_audit/deliverable_v38/new_offline/summary.csv
+v38_audit_chain.csv	extracted/history/VRAC_FL_branch_handoff_20261223/evidence/v38_audit/deliverable_v38/chain_formal/summary.csv
+scale100_rounds_verified.csv	VRAC_FL_v39_客户端扩展完整交接包_20261225(1).zip/analysis/rounds_verified.csv; independently reconstructed from raw/main and raw/pilot
+scale100_summary.csv	VRAC_FL_v39_客户端扩展完整交接包_20261225(1).zip/analysis/scale_summary.csv; independently reconstructed
+scale100_fit_metrics.json	VRAC_FL_v39_客户端扩展完整交接包_20261225(1).zip/analysis/fit_metrics.json; independently reconstructed
+figure7_scale100_values.csv	scale100_rounds_verified.csv; main rows only; all 10 rounds mean/sample SD, steady R2–R10 kept separately
+mnist_fedavg_supplement_rounds.csv	v39mnistfedavg_20261224T174939Z_ec143c81_F02_medium_formal(1).zip + F04_large_formal(1).zip; independently verified
+mnist_fedavg_supplement_summary.csv	100 formal FedAvg rounds, matched frozen v8 VRAC reference; independently computed
+mnist_fedavg_supplement_verification.json	SUITE(1).zip and both formal archives; initial model and partition provenance
